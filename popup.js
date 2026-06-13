@@ -9,6 +9,97 @@ const state = {
   allExpanded: false
 };
 
+const GROUP_RULES = [
+  {
+    id: "messages",
+    title: "Messages & Mail",
+    short: "M",
+    color: "green",
+    hosts: ["mail.google.com", "gmail.com", "outlook.live.com", "slack.com", "discord.com", "web.whatsapp.com", "teams.microsoft.com"],
+    terms: ["inbox", "mail", "gmail", "slack", "discord", "whatsapp", "message", "chat"]
+  },
+  {
+    id: "code",
+    title: "Code & Projects",
+    short: "C",
+    color: "blue",
+    hosts: ["github.com", "gitlab.com", "bitbucket.org", "linear.app", "jira.com", "vercel.com", "netlify.app"],
+    terms: ["github", "pull request", "issue", "repository", "repo", "deploy", "build", "project board"]
+  },
+  {
+    id: "docs",
+    title: "Docs & Learning",
+    short: "D",
+    color: "cyan",
+    hosts: ["developer.chrome.com", "developer.mozilla.org", "stackoverflow.com", "docs.google.com", "notion.so", "wikipedia.org", "medium.com", "dev.to"],
+    terms: ["docs", "documentation", "tutorial", "guide", "manifest", "stackoverflow", "learn", "course"]
+  },
+  {
+    id: "design",
+    title: "Design & Creative",
+    short: "D",
+    color: "purple",
+    hosts: ["figma.com", "dribbble.com", "behance.net", "canva.com", "adobe.com"],
+    terms: ["design", "figma", "mockup", "inspiration", "brand", "palette", "creative"]
+  },
+  {
+    id: "media",
+    title: "Media & Watch",
+    short: "W",
+    color: "red",
+    hosts: ["youtube.com", "netflix.com", "spotify.com", "soundcloud.com", "twitch.tv", "hotstar.com"],
+    terms: ["youtube", "watch", "music", "video", "stream", "playlist", "podcast"]
+  },
+  {
+    id: "shopping",
+    title: "Shopping & Orders",
+    short: "S",
+    color: "orange",
+    hosts: ["amazon.", "flipkart.", "ebay.", "etsy.com", "shopify.com", "myntra.com"],
+    terms: ["cart", "checkout", "order", "shopping", "wishlist", "delivery"]
+  },
+  {
+    id: "social",
+    title: "Social",
+    short: "S",
+    color: "pink",
+    hosts: ["x.com", "twitter.com", "instagram.com", "reddit.com", "linkedin.com", "facebook.com"],
+    terms: ["feed", "social", "profile", "post", "reddit", "linkedin"]
+  },
+  {
+    id: "finance",
+    title: "Finance & Admin",
+    short: "F",
+    color: "yellow",
+    hosts: ["bank", "paypal.com", "stripe.com", "razorpay.com", "zerodha.com", "groww.in"],
+    terms: ["invoice", "payment", "billing", "bank", "tax", "portfolio", "finance"]
+  }
+];
+
+const DEFAULT_GROUP = {
+  id: "general",
+  title: "General Tabs",
+  short: "G",
+  color: "grey"
+};
+
+const SITE_LABELS = [
+  ["mail.google.com", "Gmail"],
+  ["github.com", "GitHub"],
+  ["developer.chrome.com", "Chrome Dev"],
+  ["developer.mozilla.org", "MDN"],
+  ["stackoverflow.com", "Stack Overflow"],
+  ["youtube.com", "YouTube"],
+  ["dribbble.com", "Dribbble"],
+  ["figma.com", "Figma"],
+  ["amazon.", "Amazon"],
+  ["stripe.com", "Stripe"],
+  ["docs.google.com", "Google Docs"],
+  ["notion.so", "Notion"],
+  ["reddit.com", "Reddit"],
+  ["linkedin.com", "LinkedIn"]
+];
+
 const elements = {
   tabCount: document.querySelector("#tabCount"),
   windowCount: document.querySelector("#windowCount"),
@@ -59,7 +150,9 @@ function getDemoTabs() {
     makeDemoTab(5, 1, "Project board", "https://github.com/Aarush/tab-organizer/projects"),
     makeDemoTab(6, 2, "YouTube", "https://www.youtube.com/", false, true),
     makeDemoTab(7, 2, "Design inspiration", "https://dribbble.com/search/dashboard"),
-    makeDemoTab(8, 2, "Manifest V3", "https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3")
+    makeDemoTab(8, 2, "Manifest V3", "https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3"),
+    makeDemoTab(9, 2, "Amazon cart", "https://www.amazon.in/gp/cart/view.html"),
+    makeDemoTab(10, 2, "Invoice dashboard", "https://dashboard.stripe.com/invoices")
   ];
 }
 
@@ -153,28 +246,93 @@ function getDuplicateTabs(tabs = state.tabs) {
   return duplicates;
 }
 
-function groupTabsBySite(tabs) {
+function getTabGroupProfile(tab) {
+  const site = getSiteName(tab).toLowerCase();
+  const title = tab.title?.toLowerCase() || "";
+  const url = tab.url?.toLowerCase() || "";
+  const haystack = `${site} ${title} ${url}`;
+  const rule = GROUP_RULES.find((candidate) => {
+    const hostMatch = candidate.hosts.some((host) => site.includes(host));
+    const termMatch = candidate.terms.some((term) => haystack.includes(term));
+    return hostMatch || termMatch;
+  });
+
+  return rule || DEFAULT_GROUP;
+}
+
+function groupTabsSmart(tabs) {
   const groups = new Map();
 
   for (const tab of tabs) {
-    const site = getSiteName(tab);
-    if (!groups.has(site)) {
-      groups.set(site, []);
+    const profile = getTabGroupProfile(tab);
+    if (!groups.has(profile.id)) {
+      groups.set(profile.id, {
+        ...profile,
+        tabs: []
+      });
     }
-    groups.get(site).push(tab);
+    groups.get(profile.id).tabs.push(tab);
   }
 
-  return [...groups.entries()]
-    .map(([site, siteTabs]) => ({
-      site,
-      tabs: siteTabs.sort(compareTabs)
+  return [...groups.values()]
+    .map((group) => ({
+      ...group,
+      displayName: getSmartGroupName(group),
+      tabs: group.tabs.sort(compareTabs)
     }))
-    .sort((a, b) => b.tabs.length - a.tabs.length || a.site.localeCompare(b.site));
+    .sort((a, b) => b.tabs.length - a.tabs.length || a.displayName.localeCompare(b.displayName));
+}
+
+function getSmartGroupName(group) {
+  if (group.id !== DEFAULT_GROUP.id) {
+    return group.title;
+  }
+
+  const siteCounts = countSites(group.tabs);
+  const topSites = [...siteCounts.entries()].sort((a, b) => b[1] - a[1]);
+  if (topSites.length === 1) {
+    return `${formatSiteLabel(topSites[0][0])} Tabs`;
+  }
+
+  return DEFAULT_GROUP.title;
+}
+
+function countSites(tabs) {
+  const sites = new Map();
+  for (const tab of tabs) {
+    const site = getSiteName(tab);
+    sites.set(site, (sites.get(site) || 0) + 1);
+  }
+  return sites;
+}
+
+function formatSiteLabel(site) {
+  const lowerSite = site.toLowerCase();
+  const label = SITE_LABELS.find(([match]) => lowerSite.includes(match));
+  if (label) {
+    return label[1];
+  }
+
+  const parts = lowerSite
+    .replace(/^www\./, "")
+    .split(".")
+    .filter(Boolean)
+    .filter((part) => !["com", "org", "net", "io", "app", "dev", "in", "co"].includes(part));
+
+  return (parts.length ? parts : [site])
+    .slice(-2)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).replace(/-/g, " "))
+    .join(" ");
 }
 
 function compareTabs(a, b) {
   if (a.pinned !== b.pinned) {
     return a.pinned ? -1 : 1;
+  }
+
+  const groupComparison = getTabGroupProfile(a).title.localeCompare(getTabGroupProfile(b).title);
+  if (groupComparison) {
+    return groupComparison;
   }
 
   const siteComparison = getSiteName(a).localeCompare(getSiteName(b));
@@ -184,14 +342,14 @@ function compareTabs(a, b) {
 function render() {
   const scopedTabs = getScopedTabs();
   const visibleTabs = getVisibleTabs();
-  const groups = groupTabsBySite(visibleTabs);
+  const groups = groupTabsSmart(visibleTabs);
   const duplicates = getDuplicateTabs(scopedTabs);
 
   elements.tabCount.textContent = String(scopedTabs.length);
   elements.windowCount.textContent = String(new Set(state.tabs.map((tab) => tab.windowId)).size);
-  elements.siteCount.textContent = String(groupTabsBySite(scopedTabs).length);
+  elements.siteCount.textContent = String(groupTabsSmart(scopedTabs).length);
   elements.duplicateCount.textContent = String(duplicates.length);
-  elements.visibleSummary.textContent = `${visibleTabs.length} visible tab${visibleTabs.length === 1 ? "" : "s"} in ${groups.length} site group${groups.length === 1 ? "" : "s"}`;
+  elements.visibleSummary.textContent = `${visibleTabs.length} visible tab${visibleTabs.length === 1 ? "" : "s"} in ${groups.length} smart group${groups.length === 1 ? "" : "s"}`;
   elements.expandButton.textContent = state.allExpanded ? "Collapse all" : "Expand all";
   elements.dedupeButton.disabled = duplicates.length === 0;
   elements.clearSearchButton.hidden = state.query.length === 0;
@@ -209,10 +367,10 @@ function renderSegments() {
 function renderInsights(tabs, duplicates) {
   const pinned = tabs.filter((tab) => tab.pinned).length;
   const audible = tabs.filter((tab) => tab.audible || tab.mutedInfo?.muted).length;
-  const biggestGroup = groupTabsBySite(tabs)[0];
+  const biggestGroup = groupTabsSmart(tabs)[0];
   const insights = [
     `<span><strong>${pinned}</strong> pinned</span><span><strong>${audible}</strong> audio</span>`,
-    biggestGroup ? `<span>Largest stack</span><strong>${biggestGroup.site} (${biggestGroup.tabs.length})</strong>` : "",
+    biggestGroup ? `<span>Largest group</span><strong>${biggestGroup.displayName} (${biggestGroup.tabs.length})</strong>` : "",
     duplicates.length > 0 ? `<span>Duplicate URLs found</span><strong>${duplicates.length}</strong>` : `<span>No duplicate URLs in this view</span><strong>Clean</strong>`
   ].filter(Boolean);
 
@@ -245,8 +403,8 @@ function renderGroups(groups) {
     const meta = groupNode.querySelector(".site-meta");
     const tabContainer = groupNode.querySelector(".site-tabs");
 
-    initial.textContent = group.site.slice(0, 1).toUpperCase();
-    name.textContent = group.site;
+    initial.textContent = group.short || group.displayName.slice(0, 1).toUpperCase();
+    name.textContent = group.displayName;
     detail.textContent = describeGroup(group.tabs);
     meta.textContent = String(group.tabs.length);
     groupNode.dataset.open = state.allExpanded || group.tabs.length <= 3 ? "true" : "false";
@@ -267,7 +425,10 @@ function describeGroup(tabs) {
   const windows = new Set(tabs.map((tab) => tab.windowId)).size;
   const pinned = tabs.filter((tab) => tab.pinned).length;
   const audio = tabs.filter((tab) => tab.audible || tab.mutedInfo?.muted).length;
-  const parts = [`${windows} window${windows === 1 ? "" : "s"}`];
+  const topSites = [...countSites(tabs).keys()].slice(0, 3);
+  const parts = [
+    topSites.length > 0 ? topSites.map(formatSiteLabel).join(", ") : `${windows} window${windows === 1 ? "" : "s"}`
+  ];
 
   if (pinned) {
     parts.push(`${pinned} pinned`);
@@ -360,7 +521,7 @@ async function closeTab(tab) {
 
 async function groupCurrentWindowBySite() {
   setBusy(true);
-  setStatus("Grouping current window by website...");
+  setStatus("Creating smart tab groups...");
 
   try {
     if (!hasChromeTabs) {
@@ -369,20 +530,19 @@ async function groupCurrentWindowBySite() {
     }
 
     const tabs = state.tabs.filter((tab) => tab.windowId === state.currentWindowId);
-    const groups = groupTabsBySite(tabs).filter((group) => group.tabs.length > 1);
-    const colors = ["blue", "green", "yellow", "purple", "cyan", "pink", "orange", "red"];
+    const groups = groupTabsSmart(tabs).filter((group) => group.tabs.length > 1);
 
     for (let index = 0; index < groups.length; index += 1) {
       const tabIds = groups[index].tabs.map((tab) => tab.id);
       const groupId = await chromeApi.tabs.group({ tabIds });
       await chromeApi.tabGroups.update(groupId, {
-        title: groups[index].site,
-        color: colors[index % colors.length]
+        title: groups[index].displayName,
+        color: groups[index].color
       });
     }
 
     await loadTabs();
-    setStatus(`Grouped ${groups.length} site${groups.length === 1 ? "" : "s"} in this window.`, "success");
+    setStatus(`Created ${groups.length} smart group${groups.length === 1 ? "" : "s"} in this window.`, "success");
   } catch (error) {
     setStatus(error.message || "Could not group tabs.", "warning");
   } finally {
@@ -451,8 +611,8 @@ async function closeDuplicateTabs() {
 }
 
 async function copyTabList() {
-  const lines = groupTabsBySite(getVisibleTabs()).flatMap((group) => [
-    `## ${group.site}`,
+  const lines = groupTabsSmart(getVisibleTabs()).flatMap((group) => [
+    `## ${group.displayName}`,
     ...group.tabs.map((tab) => `- ${tab.title || "Untitled tab"}${tab.url ? ` (${tab.url})` : ""}`),
     ""
   ]);
