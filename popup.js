@@ -11,60 +11,76 @@ const state = {
 
 const GROUP_RULES = [
   {
+    id: "ai-search",
+    title: "AI & Search",
+    short: "A",
+    color: "cyan",
+    hosts: ["google.com", "bing.com", "duckduckgo.com", "perplexity.ai", "chatgpt.com", "claude.ai", "gemini.google.com", "copilot.microsoft.com"],
+    terms: ["search", "chatgpt", "claude", "gemini", "perplexity", "copilot", "prompt"]
+  },
+  {
     id: "messages",
     title: "Messages & Mail",
     short: "M",
     color: "green",
-    hosts: ["mail.google.com", "gmail.com", "outlook.live.com", "slack.com", "discord.com", "web.whatsapp.com", "teams.microsoft.com"],
-    terms: ["inbox", "mail", "gmail", "slack", "discord", "whatsapp", "message", "chat"]
+    hosts: ["mail.google.com", "gmail.com", "outlook.live.com", "outlook.office.com", "slack.com", "discord.com", "web.whatsapp.com", "telegram.org", "teams.microsoft.com"],
+    terms: ["inbox", "mail", "gmail", "slack", "discord", "whatsapp", "telegram", "message", "chat"]
   },
   {
     id: "code",
     title: "Code & Projects",
     short: "C",
     color: "blue",
-    hosts: ["github.com", "gitlab.com", "bitbucket.org", "linear.app", "jira.com", "vercel.com", "netlify.app"],
-    terms: ["github", "pull request", "issue", "repository", "repo", "deploy", "build", "project board"]
+    hosts: ["github.com", "gitlab.com", "bitbucket.org", "linear.app", "jira.com", "atlassian.net", "vercel.com", "netlify.app", "npmjs.com", "codepen.io", "codesandbox.io"],
+    terms: ["github", "pull request", "issue", "repository", "repo", "deploy", "build", "project board", "npm", "api reference"]
   },
   {
     id: "docs",
     title: "Docs & Learning",
     short: "D",
     color: "cyan",
-    hosts: ["developer.chrome.com", "developer.mozilla.org", "stackoverflow.com", "docs.google.com", "notion.so", "wikipedia.org", "medium.com", "dev.to"],
-    terms: ["docs", "documentation", "tutorial", "guide", "manifest", "stackoverflow", "learn", "course"]
+    hosts: ["developer.chrome.com", "developer.mozilla.org", "stackoverflow.com", "docs.google.com", "wikipedia.org", "medium.com", "dev.to", "coursera.org", "udemy.com", "khanacademy.org"],
+    terms: ["docs", "documentation", "tutorial", "guide", "manifest", "stackoverflow", "learn", "course", "lesson"]
+  },
+  {
+    id: "work",
+    title: "Work & Office",
+    short: "O",
+    color: "grey",
+    hosts: ["docs.google.com", "drive.google.com", "calendar.google.com", "meet.google.com", "notion.so", "airtable.com", "trello.com", "asana.com", "monday.com", "office.com", "sharepoint.com"],
+    terms: ["document", "spreadsheet", "calendar", "meeting", "workspace", "notion", "task", "kanban", "roadmap"]
   },
   {
     id: "design",
     title: "Design & Creative",
     short: "D",
     color: "purple",
-    hosts: ["figma.com", "dribbble.com", "behance.net", "canva.com", "adobe.com"],
-    terms: ["design", "figma", "mockup", "inspiration", "brand", "palette", "creative"]
+    hosts: ["figma.com", "dribbble.com", "behance.net", "canva.com", "adobe.com", "unsplash.com", "pinterest.com"],
+    terms: ["design", "figma", "mockup", "inspiration", "brand", "palette", "creative", "wireframe", "prototype"]
   },
   {
     id: "media",
     title: "Media & Watch",
     short: "W",
     color: "red",
-    hosts: ["youtube.com", "netflix.com", "spotify.com", "soundcloud.com", "twitch.tv", "hotstar.com"],
-    terms: ["youtube", "watch", "music", "video", "stream", "playlist", "podcast"]
+    hosts: ["youtube.com", "youtu.be", "netflix.com", "spotify.com", "soundcloud.com", "twitch.tv", "hotstar.com", "primevideo.com", "open.spotify.com"],
+    terms: ["youtube", "watch", "music", "video", "stream", "playlist", "podcast", "episode"]
   },
   {
     id: "shopping",
     title: "Shopping & Orders",
     short: "S",
     color: "orange",
-    hosts: ["amazon.", "flipkart.", "ebay.", "etsy.com", "shopify.com", "myntra.com"],
-    terms: ["cart", "checkout", "order", "shopping", "wishlist", "delivery"]
+    hosts: ["amazon.", "flipkart.", "ebay.", "etsy.com", "shopify.com", "myntra.com", "ajio.com"],
+    terms: ["cart", "checkout", "order", "shopping", "wishlist", "delivery", "tracking"]
   },
   {
     id: "social",
     title: "Social",
     short: "S",
     color: "pink",
-    hosts: ["x.com", "twitter.com", "instagram.com", "reddit.com", "linkedin.com", "facebook.com"],
-    terms: ["feed", "social", "profile", "post", "reddit", "linkedin"]
+    hosts: ["x.com", "twitter.com", "instagram.com", "reddit.com", "linkedin.com", "facebook.com", "threads.net", "bsky.app"],
+    terms: ["feed", "social", "profile", "post", "reddit", "linkedin", "thread"]
   },
   {
     id: "finance",
@@ -73,6 +89,22 @@ const GROUP_RULES = [
     color: "yellow",
     hosts: ["bank", "paypal.com", "stripe.com", "razorpay.com", "zerodha.com", "groww.in"],
     terms: ["invoice", "payment", "billing", "bank", "tax", "portfolio", "finance"]
+  },
+  {
+    id: "news",
+    title: "News & Reading",
+    short: "N",
+    color: "orange",
+    hosts: ["news.google.com", "bbc.com", "cnn.com", "nytimes.com", "theguardian.com", "reuters.com", "thehindu.com", "indianexpress.com"],
+    terms: ["news", "article", "headline", "breaking", "newsletter"]
+  },
+  {
+    id: "travel",
+    title: "Travel & Places",
+    short: "T",
+    color: "green",
+    hosts: ["maps.google.com", "booking.com", "airbnb.com", "makemytrip.com", "goibibo.com", "uber.com"],
+    terms: ["map", "flight", "hotel", "booking", "trip", "travel", "directions"]
   }
 ];
 
@@ -86,6 +118,10 @@ const DEFAULT_GROUP = {
 const SITE_LABELS = [
   ["mail.google.com", "Gmail"],
   ["github.com", "GitHub"],
+  ["google.com", "Google"],
+  ["chatgpt.com", "ChatGPT"],
+  ["claude.ai", "Claude"],
+  ["perplexity.ai", "Perplexity"],
   ["developer.chrome.com", "Chrome Dev"],
   ["developer.mozilla.org", "MDN"],
   ["stackoverflow.com", "Stack Overflow"],
@@ -95,9 +131,14 @@ const SITE_LABELS = [
   ["amazon.", "Amazon"],
   ["stripe.com", "Stripe"],
   ["docs.google.com", "Google Docs"],
+  ["drive.google.com", "Google Drive"],
+  ["calendar.google.com", "Google Calendar"],
   ["notion.so", "Notion"],
   ["reddit.com", "Reddit"],
-  ["linkedin.com", "LinkedIn"]
+  ["linkedin.com", "LinkedIn"],
+  ["x.com", "X"],
+  ["twitter.com", "Twitter"],
+  ["instagram.com", "Instagram"]
 ];
 
 const elements = {
