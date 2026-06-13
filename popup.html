@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tab Organizer</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Tab Organizer</p>
+          <h1>Open tabs</h1>
+        </div>
+        <button class="icon-button" id="refreshButton" type="button" title="Refresh tabs" aria-label="Refresh tabs">
+          <span aria-hidden="true">↻</span>
+        </button>
+      </header>
+
+      <section class="summary" aria-live="polite">
+        <div>
+          <strong id="tabCount">0</strong>
+          <span>tabs</span>
+        </div>
+        <div>
+          <strong id="windowCount">0</strong>
+          <span>windows</span>
+        </div>
+        <div>
+          <strong id="siteCount">0</strong>
+          <span>sites</span>
+        </div>
+      </section>
+
+      <label class="search">
+        <span class="sr-only">Search tabs</span>
+        <input id="searchInput" type="search" autocomplete="off" placeholder="Search title or website">
+      </label>
+
+      <section class="actions" aria-label="Tab actions">
+        <button id="groupButton" type="button">Group by site</button>
+        <button id="sortButton" type="button">Sort current window</button>
+        <button id="copyButton" type="button">Copy list</button>
+      </section>
+
+      <p class="status" id="statusMessage" role="status"></p>
+
+      <section class="tab-list" id="tabList" aria-label="Tabs grouped by site"></section>
+    </main>
+
+    <template id="siteTemplate">
+      <article class="site-group">
+        <button class="site-header" type="button">
+          <span class="site-name"></span>
+          <span class="site-meta"></span>
+        </button>
+        <div class="site-tabs"></div>
+      </article>
+    </template>
+
+    <template id="tabTemplate">
+      <button class="tab-row" type="button">
+        <img class="tab-favicon" alt="" width="16" height="16">
+        <span class="tab-title"></span>
+      </button>
+    </template>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
