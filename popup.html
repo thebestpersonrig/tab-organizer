@@ -8,41 +8,72 @@
   </head>
   <body>
     <main class="app-shell">
-      <header class="app-header">
-        <div>
-          <p class="eyebrow">Tab Organizer</p>
-          <h1>Open tabs</h1>
+      <header class="topbar">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="" width="36" height="36">
+          <div>
+            <p class="eyebrow">Tab Organizer</p>
+            <h1>Session control</h1>
+          </div>
         </div>
         <button class="icon-button" id="refreshButton" type="button" title="Refresh tabs" aria-label="Refresh tabs">
-          <span aria-hidden="true">↻</span>
+          <span aria-hidden="true">R</span>
         </button>
       </header>
 
-      <section class="summary" aria-live="polite">
-        <div>
+      <section class="metrics" aria-live="polite">
+        <div class="metric">
           <strong id="tabCount">0</strong>
           <span>tabs</span>
         </div>
-        <div>
+        <div class="metric">
           <strong id="windowCount">0</strong>
           <span>windows</span>
         </div>
-        <div>
+        <div class="metric">
           <strong id="siteCount">0</strong>
           <span>sites</span>
         </div>
+        <div class="metric metric-accent">
+          <strong id="duplicateCount">0</strong>
+          <span>dupes</span>
+        </div>
       </section>
 
-      <label class="search">
-        <span class="sr-only">Search tabs</span>
-        <input id="searchInput" type="search" autocomplete="off" placeholder="Search title or website">
-      </label>
+      <section class="controls" aria-label="Tab filters">
+        <label class="search">
+          <span class="sr-only">Search tabs</span>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="Search tabs or sites">
+          <button id="clearSearchButton" type="button" title="Clear search" aria-label="Clear search">x</button>
+        </label>
 
-      <section class="actions" aria-label="Tab actions">
-        <button id="groupButton" type="button">Group by site</button>
-        <button id="sortButton" type="button">Sort current window</button>
-        <button id="copyButton" type="button">Copy list</button>
+        <div class="segmented" role="group" aria-label="Window filter">
+          <button class="segment is-active" id="allTabsButton" type="button" data-view="all">All</button>
+          <button class="segment" id="currentWindowButton" type="button" data-view="current">Current</button>
+        </div>
       </section>
+
+      <section class="insight-strip" id="insightStrip" aria-label="Session insights"></section>
+
+      <section class="actions" aria-label="Bulk tab actions">
+        <button class="primary-action" id="groupButton" type="button">
+          <span>Group sites</span>
+        </button>
+        <button id="sortButton" type="button">
+          <span>Sort window</span>
+        </button>
+        <button id="dedupeButton" type="button">
+          <span>Close dupes</span>
+        </button>
+        <button id="copyButton" type="button">
+          <span>Copy list</span>
+        </button>
+      </section>
+
+      <div class="list-header">
+        <p id="visibleSummary">No tabs loaded</p>
+        <button id="expandButton" type="button">Expand all</button>
+      </div>
 
       <p class="status" id="statusMessage" role="status"></p>
 
@@ -52,7 +83,11 @@
     <template id="siteTemplate">
       <article class="site-group">
         <button class="site-header" type="button">
-          <span class="site-name"></span>
+          <span class="site-initial" aria-hidden="true"></span>
+          <span class="site-copy">
+            <span class="site-name"></span>
+            <span class="site-detail"></span>
+          </span>
           <span class="site-meta"></span>
         </button>
         <div class="site-tabs"></div>
@@ -60,10 +95,20 @@
     </template>
 
     <template id="tabTemplate">
-      <button class="tab-row" type="button">
-        <img class="tab-favicon" alt="" width="16" height="16">
-        <span class="tab-title"></span>
-      </button>
+      <div class="tab-row">
+        <button class="tab-main" type="button">
+          <img class="tab-favicon" alt="" width="16" height="16">
+          <span class="tab-text">
+            <span class="tab-title"></span>
+            <span class="tab-url"></span>
+          </span>
+        </button>
+        <div class="tab-actions">
+          <button class="tab-action pin-action" type="button" title="Pin or unpin tab" aria-label="Pin or unpin tab">P</button>
+          <button class="tab-action mute-action" type="button" title="Mute or unmute tab" aria-label="Mute or unmute tab">M</button>
+          <button class="tab-action close-action" type="button" title="Close tab" aria-label="Close tab">X</button>
+        </div>
+      </div>
     </template>
 
     <script src="popup.js"></script>

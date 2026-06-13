@@ -1,6 +1,6 @@
 # Tab Organizer
 
-A small Chrome extension that helps clean up busy browser sessions. The first version shows every open tab grouped by website, lets you search, focuses a clicked tab, groups the current window by site, sorts the current window, and copies a Markdown list of visible tabs.
+A small Chrome extension that helps clean up busy browser sessions. It shows open tabs grouped by website, searches across titles and URLs, focuses clicked tabs, groups the current window by site, sorts the current window, closes duplicate URLs, pins or mutes individual tabs, and copies a Markdown list of visible tabs.
 
 ## Local Install
 
@@ -13,11 +13,14 @@ A small Chrome extension that helps clean up busy browser sessions. The first ve
 ## Current Features
 
 - Lists all open tabs across all Chrome windows.
-- Groups tabs visually by domain.
-- Searches by page title or website.
+- Switches between all tabs and the current window.
+- Groups tabs visually by domain with compact session stats.
+- Searches by page title, website, or URL.
 - Opens/focuses a tab when clicked.
 - Groups duplicate-site tabs in the current window with Chrome tab groups.
 - Sorts unpinned tabs in the current window by website and title.
+- Closes duplicate URLs while keeping the first matching tab.
+- Pins, unpins, mutes, unmutes, and closes individual tabs.
 - Copies a Markdown list of the visible tabs.
 
 ## Development
